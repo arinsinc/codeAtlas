@@ -10,6 +10,10 @@ import java.util.List;
 public enum DocType {
     CODE,
     README,
+    ADR,
+    DESIGN,
+    RUNBOOK,
+    WIKI,
     GUIDE,
     API_DOC,
     CHANGELOG,

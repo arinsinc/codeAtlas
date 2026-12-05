@@ -1,12 +1,46 @@
 spring:
   application:
     name: codeatlas
-  profiles:
-    default: dev
   ai:
     chat:
       client:
         enabled: true
+    # Provider selection is driven by environment variables so the same build can
+    # target a local model (Ollama) or a cloud API (OpenAI, etc.) without code or
+    # profile changes.
+    #
+    #   CODEATLAS_AI_PROVIDER      -> sets both chat + embedding provider (default: ollama)
+    #   CODEATLAS_CHAT_PROVIDER    -> overrides the chat provider individually
+    #   CODEATLAS_EMBEDDING_PROVIDER -> overrides the embedding provider individually
+    #
+    # Model names are likewise overridable per provider (OLLAMA_CHAT_MODEL,
+    # OLLAMA_EMBEDDING_MODEL, OPENAI_CHAT_MODEL, OPENAI_EMBEDDING_MODEL).
+    model:
+      chat: ${CODEATLAS_CHAT_PROVIDER:${CODEATLAS_AI_PROVIDER:ollama}}
+      embedding: ${CODEATLAS_EMBEDDING_PROVIDER:${CODEATLAS_AI_PROVIDER:ollama}}
+      decision: none
+      audio:
+        speech: none
+        transcription: none
+      image: none
+      moderation: none
+    # Local provider (default). Ollama is optional for booting: set
+    # OLLAMA_PULL_MODEL_STRATEGY=when-missing to pull missing models on startup.
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      chat:
+        model: ${OLLAMA_CHAT_MODEL:qwen2.5-coder:7b}
+      embedding:
+        model: ${OLLAMA_EMBEDDING_MODEL:nomic-embed-text}
+      init:
+        pull-model-strategy: ${OLLAMA_PULL_MODEL_STRATEGY:never}
+    # Cloud provider.
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      chat:
+        model: ${OPENAI_CHAT_MODEL:gpt-4o-mini}
+      embedding:
+        model: ${OPENAI_EMBEDDING_MODEL:text-embedding-3-small}
 
 management:
   endpoints:

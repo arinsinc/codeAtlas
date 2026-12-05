@@ -8,11 +8,6 @@ Built on **Spring Boot** and **Spring AI**, codeAtlas demonstrates the full rang
 application capabilities: chat models, streaming responses, embeddings, vector stores, retrieval-augmented
 generation (RAG), tool calling, prompt templates, structured output, and conversation memory.
 
-> **Status:** Phase 0 (scaffolding + provider wiring + streaming chat), Phase 1
-> (repository ingestion pipeline), Phase 4 (tool calling & code explanation), and
-> Phase 5 (structured output & test generation) are implemented. See
-> [`docs/implementation-plan.md`](docs/implementation-plan.md) for the full roadmap.
-
 ---
 
 ## Feature Overview
@@ -33,6 +28,7 @@ generation (RAG), tool calling, prompt templates, structured output, and convers
 - Feature specifications (in [`docs/features/`](docs/features/))
 - [REST API Design](docs/api-design.md)
 - [Implementation Plan](docs/implementation-plan.md)
+- [Feature Tutorial (end-to-end usage)](docs/tutorial.md)
 
 ## Tech Stack
 
@@ -46,15 +42,29 @@ generation (RAG), tool calling, prompt templates, structured output, and convers
 
 ## Quick Start
 
-Requires JDK 25 and Maven. The `dev` profile (active by default) uses a local Ollama instance.
-Ollama is only needed for AI endpoints: the application starts even when it is not running.
+Requires JDK 25 and Maven. The AI provider and models are fully configurable via environment
+variables — no code or profile changes required. Defaults target a local Ollama instance, and
+you can switch to a cloud API (OpenAI) with a single variable. The model server is only needed
+for AI endpoints: the application starts even when it is not running.
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `CODEATLAS_AI_PROVIDER` | `ollama` | Sets both the chat and embedding provider (`ollama` \| `openai`) |
+| `CODEATLAS_CHAT_PROVIDER` | (from `CODEATLAS_AI_PROVIDER`) | Overrides just the chat provider |
+| `CODEATLAS_EMBEDDING_PROVIDER` | (from `CODEATLAS_AI_PROVIDER`) | Overrides just the embedding provider |
+| `OLLAMA_BASE_URL` | `http://localhost:11434` | Ollama server URL |
+| `OLLAMA_CHAT_MODEL` | `qwen2.5-coder:7b` | Ollama chat model |
+| `OLLAMA_EMBEDDING_MODEL` | `nomic-embed-text` | Ollama embedding model |
+| `OPENAI_API_KEY` | *(empty)* | OpenAI API key (required for the `openai` provider) |
+| `OPENAI_CHAT_MODEL` | `gpt-4o-mini` | OpenAI chat model |
+| `OPENAI_EMBEDDING_MODEL` | `text-embedding-3-small` | OpenAI embedding model |
 
 ```bash
 # 1. (Optional, for AI features) Start Ollama and pull the default models
 ollama pull qwen2.5-coder:7b
 ollama pull nomic-embed-text
 
-# 2. Build & run (Ollama on http://localhost:11434 by default)
+# 2. Build & run (local Ollama on http://localhost:11434 by default)
 mvn spring-boot:run
 
 # 3. Health / configured models
@@ -70,13 +80,13 @@ curl "http://localhost:8080/api/v1/ingest/status"
 # 5. Stream a chat answer
 curl -N -X POST http://localhost:8080/api/v1/chat/stream \
   -H "Content-Type: application/json" \
-  -d '{"prompt":"Explain the project structure."}'
+  -d '{"question":"Explain the project structure."}'
 ```
 
-For OpenAI (production), run with the `prod` profile and an API key:
+To use a cloud API (OpenAI), just point the provider at it and supply a key:
 
 ```bash
-OPENAI_API_KEY=sk-... mvn spring-boot:run -Dspring-boot.run.profiles=prod
+CODEATLAS_AI_PROVIDER=openai OPENAI_API_KEY=sk-... mvn spring-boot:run
 ```
 
 See [docs/implementation-plan.md](docs/implementation-plan.md) for the roadmap.

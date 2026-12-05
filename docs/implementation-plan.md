@@ -11,7 +11,7 @@ Phases 0–2 establish the foundation; phases 3–7 layer features on top.
 - [x] Add Spring AI BOM + a chat starter (OpenAI and/or Ollama for local dev).
 - [x] Configure a `ChatClient` bean with a default system prompt.
 - [x] Add `GET /api/v1/meta/models` health/version endpoint.
-- [x] Establish config profiles: `dev` (Ollama, SimpleVectorStore) vs `prod`.
+- [x] Establish config-driven provider selection (default local Ollama; cloud OpenAI via env vars, no profile needed).
 
 **Deliverable:** `curl` a prompt and receive a streamed answer.
 **Exit criteria:** streaming chat works end-to-end against a live model.
@@ -82,7 +82,7 @@ Phases 0–2 establish the foundation; phases 3–7 layer features on top.
 - [x] Add GitHub client + tool methods (`getPullRequest`, `getChangedFiles`, `getDiff`).
 - [x] Implement diff chunking + map-reduce summarization for large PRs.
 - [x] Define `PullRequestSummary` structured output.
-- [x] Add `POST /api/v1/pull-requests/summarize`.
+- [x] Add `POST /api/v1/pull-requests/summarize` with `summary` and `description` modes and URL support.
 
 **Deliverable:** reviewer-ready PR briefs.
 **Exit criteria:** summary covers all changed files and surfaces real risks; large PRs don't overflow context.

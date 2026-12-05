@@ -49,17 +49,19 @@ working reference implementation of the Spring AI feature surface.
 
 - **Spring AI building block:** `@Tool`-annotated methods registered on the `ChatClient`.
 - **codeAtlas usage:** Tools give the model read-only, authoritative access to the workspace:
-  `readFile(path, range)`, `listDirectory(path)`, `searchCode(query)`, `getPullRequest(number)`,
-  `getFileHistory(path)`. The model decides when to call them mid-conversation.
+  `readFile(path, range)`, `listDirectory(path)`, `searchCode(query)`, `getFileHistory(path)`,
+  `getPullRequest(owner, repo, number)`, `getChangedFiles(owner, repo, number)`, and
+  `getDiff(owner, repo, number)`. The model decides when to call them mid-conversation.
 - **Why:** Some answers need exact current file contents or PR data that RAG may miss or that live outside
   the index; tools fill that gap deterministically.
 
 ## 7. Prompt Templates
 
 - **Spring AI building block:** `PromptTemplate`, `SystemPromptTemplate`, and resource-backed templates.
-- **codeAtlas usage:** Each feature has a dedicated template (e.g., "explain this code", "draft tests",
-  "summarize this diff"). Placeholders are populated with retrieved context, tool results, and user input.
-  Templates are versioned in `src/main/resources/prompts/`.
+- **codeAtlas usage:** Each feature has a dedicated system prompt (e.g., "explain this code", "draft tests",
+  "summarize this diff", "generate a PR description"). Placeholders are populated with retrieved context,
+  tool results, and user input. Prompts are defined inline in the Java service classes (for example,
+  `PrSummarizationService` and `DocsPromptBuilder`) rather than in external resource files.
 - **Why:** Separating prompt text from Java logic makes prompts editable, testable, and reviewable without
   code changes.
 
@@ -67,9 +69,10 @@ working reference implementation of the Spring AI feature surface.
 
 - **Spring AI building block:** `BeanOutputConverter` (or `StructOutputConverter`) binding model output to a
   Java record; also `OutputParser` for JSON.
-- **codeAtlas usage:** Test generation returns a typed `TestPlan` (test name, target class/method, cases,
-  mocks, code). PR summarization returns a typed `PullRequestSummary` (overview, changes by area, risks,
-  review checklist). Parsing failures fall back to a retry with a corrective prompt.
+- **codeAtlas usage:** Test generation returns a typed `TestPlan` (framework, target class/method, cases,
+  code). PR summarization returns a typed `PullRequestSummary` (`summary`, `changes`, `risks`,
+  `testSuggestions`) for `mode=summary`, or plain Markdown for `mode=description`. Parsing failures fall
+  back to a retry with a corrective prompt.
 - **Why:** Typed results are reliable inputs to downstream logic (e.g., rendering, persisting, diffing) and
   avoid brittle string parsing.
 

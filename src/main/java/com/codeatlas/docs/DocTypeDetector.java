@@ -1,6 +1,7 @@
 package com.codeatlas.docs;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
@@ -34,7 +35,7 @@ public class DocTypeDetector {
         if (!underDocDir && !docExtension && !wellKnownDoc) {
             return DocType.CODE.name();
         }
-        return classify(fileName).name();
+        return classify(normalized).name();
     }
 
     private boolean isWellKnownDoc(String fileName) {
@@ -56,6 +57,10 @@ public class DocTypeDetector {
                 || base.contains("endpoint")
                 || base.contains("openapi")
                 || base.contains("swagger")
+                || base.contains("adr")
+                || base.contains("decision")
+                || base.contains("runbook")
+                || base.contains("wiki")
                 || base.equals("license")
                 || base.equals("notice")
                 || base.equals("security")
@@ -64,10 +69,29 @@ public class DocTypeDetector {
                 || base.equals("code-of-conduct");
     }
 
-    private DocType classify(String fileName) {
+    private DocType classify(String normalizedPath) {
+        String fileName = normalizedPath.substring(normalizedPath.lastIndexOf('/') + 1);
         String base = stripExtension(fileName);
+        List<String> segments = Arrays.asList(normalizedPath.split("/"));
+
         if (base.startsWith("readme")) {
             return DocType.README;
+        }
+        if (segments.contains("adr") || segments.contains("adrs")
+                || base.contains("adr") || base.contains("decision-record")
+                || base.contains("decision")) {
+            return DocType.ADR;
+        }
+        if (segments.contains("runbook") || segments.contains("runbooks")
+                || base.contains("runbook") || base.contains("operations")
+                || base.contains("incident")) {
+            return DocType.RUNBOOK;
+        }
+        if (segments.contains("wiki")) {
+            return DocType.WIKI;
+        }
+        if (base.contains("design") || base.contains("architecture") || base.contains("blueprint")) {
+            return DocType.DESIGN;
         }
         if (base.contains("changelog") || base.contains("changes") || base.contains("history")) {
             return DocType.CHANGELOG;

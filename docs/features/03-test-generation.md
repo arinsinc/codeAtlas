@@ -40,7 +40,7 @@ framework and style. Output is a typed `TestPlan` so it can be rendered, saved, 
 ## Spring AI Building Blocks
 
 Chat model, prompt templates, **structured output** (`BeanOutputConverter` → `TestPlan` record),
-tool calling (`listFiles`, `readFile` to inspect target + existing tests).
+tool calling (`listDirectory`, `readFile` to inspect target + existing tests).
 
 ## Edge Cases
 

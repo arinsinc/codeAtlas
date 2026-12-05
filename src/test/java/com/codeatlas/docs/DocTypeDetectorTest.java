@@ -44,8 +44,27 @@ class DocTypeDetectorTest {
     }
 
     @Test
+    void classifiesAdr() {
+        assertThat(detector.detect("docs/adr/0012-migrations.md")).isEqualTo(DocType.ADR.name());
+        assertThat(detector.detect("docs/adrs/001-choose-db.md")).isEqualTo(DocType.ADR.name());
+        assertThat(detector.detect("ADR-001.md")).isEqualTo(DocType.ADR.name());
+    }
+
+    @Test
+    void classifiesDesign() {
+        assertThat(detector.detect("docs/architecture.md")).isEqualTo(DocType.DESIGN.name());
+        assertThat(detector.detect("docs/design.md")).isEqualTo(DocType.DESIGN.name());
+    }
+
+    @Test
+    void classifiesRunbookAndWiki() {
+        assertThat(detector.detect("docs/runbooks/deploy.md")).isEqualTo(DocType.RUNBOOK.name());
+        assertThat(detector.detect("runbook-incident-response.md")).isEqualTo(DocType.RUNBOOK.name());
+        assertThat(detector.detect("wiki/Home.md")).isEqualTo(DocType.WIKI.name());
+    }
+
+    @Test
     void classifiesGenericDocsUnderDocDirectoryAsReference() {
-        assertThat(detector.detect("docs/architecture.md")).isEqualTo(DocType.REFERENCE.name());
         assertThat(detector.detect("docs/anything.rst")).isEqualTo(DocType.REFERENCE.name());
     }
 

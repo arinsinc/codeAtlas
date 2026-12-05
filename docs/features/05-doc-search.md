@@ -13,8 +13,9 @@ design docs, runbooks, and wiki pages — with natural-language queries and grou
 
 ## Functional Requirements
 
-1. Ingest documentation files separately from source code, tagged with `docType` metadata
-   (`readme`, `adr`, `design`, `runbook`, `wiki`).
+1. Ingest documentation files separately from source code, tagged with `docType` metadata.
+   Supported labels: `README`, `ADR`, `DESIGN`, `RUNBOOK`, `WIKI`, `GUIDE`, `API_DOC`,
+   `CHANGELOG`, `TUTORIAL`, and `REFERENCE` (detected heuristically from file path/name).
 2. Support two modes:
    - **Search** → return ranked matching sections (no synthesis).
    - **Ask** → RAG answer synthesized from retrieved sections with citations.
@@ -32,20 +33,19 @@ design docs, runbooks, and wiki pages — with natural-language queries and grou
 }
 ```
 
-**Search response:**
+**Search response** (an array of `DocChunk` objects):
 ```json
-{
-  "query": "How do we handle database migrations?",
-  "results": [
-    {
-      "title": "ADR-012: Migration Strategy",
-      "path": "docs/adr/0012-migrations.md",
-      "docType": "adr",
-      "score": 0.93,
-      "snippet": "We use Flyway for versioned migrations ..."
-    }
-  ]
-}
+[
+  {
+    "filePath": "docs/adr/0012-migrations.md",
+    "startLine": 12,
+    "endLine": 20,
+    "language": "markdown",
+    "docType": "adr",
+    "score": 0.93,
+    "text": "We use Flyway for versioned migrations ..."
+  }
+]
 ```
 
 ## Spring AI Building Blocks

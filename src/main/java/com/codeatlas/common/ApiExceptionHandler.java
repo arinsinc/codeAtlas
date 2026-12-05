@@ -52,8 +52,8 @@ public class ApiExceptionHandler {
         log.warn("Upstream service unreachable: {}", ex.getMessage());
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
                 .body(ErrorResponse.of("UPSTREAM_UNAVAILABLE",
-                        "A required external service is unavailable. "
-                                + "If you are using Ollama, make sure it is running."));
+                        "A required external service is unavailable. Check that your AI provider "
+                                + "is reachable and configured correctly."));
     }
 
     @ExceptionHandler(Exception.class)

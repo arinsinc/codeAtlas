@@ -57,7 +57,7 @@ POST /api/v1/explain
 {
   "conversationId": "conv_456",
   "target": { "type": "METHOD", "path": "src/main/java/.../OrderService.java", "symbol": "checkout" },
-  "depth": "detailed",
+  "depth": "DETAILED",
   "stream": false
 }
 ```
@@ -74,10 +74,11 @@ POST /api/v1/tests/generate
 ### PR summarization
 ```json
 POST /api/v1/pull-requests/summarize
-{
-  "owner": "acme", "repo": "shop", "pullNumber": 142,
-  "mode": "summary"
-}
+{ "owner": "acme", "repo": "shop", "pullNumber": 142, "mode": "summary" }
+```
+```json
+POST /api/v1/pull-requests/summarize
+{ "url": "https://github.com/acme/shop/pull/142", "mode": "description" }
 ```
 
 ### Doc search
@@ -85,7 +86,7 @@ POST /api/v1/pull-requests/summarize
 POST /api/v1/docs/search
 {
   "query": "How do we handle migrations?",
-  "filters": { "docTypes": ["adr"], "topK": 5 }
+  "filters": { "docTypes": ["ADR"], "topK": 5 }
 }
 ```
 
@@ -109,10 +110,9 @@ data: {"conversationId":"conv_123","usage":{"completionTokens":180}}
 
 | Code | Meaning |
 |------|---------|
-| `REPO_NOT_INDEXED` | No ingestion has run yet |
-| `INGESTION_FAILED` | Indexing job errored |
-| `MODEL_UNAVAILABLE` | LLM provider call failed |
-| `VECTOR_STORE_ERROR` | Similarity search failed |
-| `GITHUB_NOT_FOUND` | PR/repo not found or unauthorized |
+| `INVALID_REQUEST` | Malformed, missing, or out-of-range input |
+| `REPO_NOT_INDEXED` | No ingestion has run yet (or job id not found) |
 | `STRUCTURED_OUTPUT_PARSE_FAILED` | Model output did not map to the expected type |
-| `INVALID_REQUEST` | Malformed or out-of-range input |
+| `GITHUB_API_ERROR` | GitHub API returned an error or the PR/repo was not found/authorized |
+| `UPSTREAM_UNAVAILABLE` | AI provider or external service is unreachable |
+| `INTERNAL_ERROR` | Unexpected server-side failure |

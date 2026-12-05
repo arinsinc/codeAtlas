@@ -45,7 +45,7 @@
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
 
-        <!-- Spring AI: chat + embedding providers (dev: Ollama, prod: OpenAI) -->
+        <!-- Spring AI: chat + embedding providers (local Ollama + cloud OpenAI; select via config) -->
         <dependency>
             <groupId>org.springframework.ai</groupId>
             <artifactId>spring-ai-starter-model-ollama</artifactId>

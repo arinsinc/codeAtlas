@@ -3,21 +3,28 @@ package com.codeatlas.github.dto;
 /**
  * Request body for {@code POST /api/v1/pull-requests/summarize}.
  *
- * @param owner  repository owner (login)
- * @param repo   repository name
- * @param number pull request number
+ * @param owner      repository owner (login)
+ * @param repo       repository name
+ * @param pullNumber pull request number
+ * @param mode       {@code summary} (default) or {@code description}
+ * @param url        optional GitHub pull request URL; when present, {@code owner},
+ *                   {@code repo}, and {@code pullNumber} may be omitted
  */
-public record SummarizePullRequestRequest(String owner, String repo, Integer number) {
+public record SummarizePullRequestRequest(String owner, String repo, Integer pullNumber,
+        SummarizeMode mode, String url) {
 
     public SummarizePullRequestRequest {
-        if (owner == null || owner.isBlank()) {
-            throw new IllegalArgumentException("owner is required");
+        if (mode == null) {
+            mode = SummarizeMode.SUMMARY;
         }
-        if (repo == null || repo.isBlank()) {
-            throw new IllegalArgumentException("repo is required");
-        }
-        if (number == null || number <= 0) {
-            throw new IllegalArgumentException("number must be > 0");
+
+        boolean hasReference = owner != null && !owner.isBlank()
+                && repo != null && !repo.isBlank()
+                && pullNumber != null && pullNumber > 0;
+        boolean hasUrl = url != null && !url.isBlank();
+        if (!hasReference && !hasUrl) {
+            throw new IllegalArgumentException(
+                    "provide owner, repo, and pullNumber, or a pull request url");
         }
     }
 }

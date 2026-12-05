@@ -13,32 +13,55 @@ Uses tool calling to fetch live PR data and diffs from GitHub.
 
 ## Functional Requirements
 
-1. Accept a PR reference: `owner`, `repo`, `pullNumber` (or a PR URL).
+1. Accept a PR reference: `owner`, `repo`, `pullNumber` (or a PR URL in `url`).
 2. Fetch PR metadata, changed files, and the diff via GitHub tool calling.
 3. Produce a structured `PullRequestSummary`:
-   - `overview` (intent + impact)
-   - `changesByArea` (grouped, with files and counts)
-   - `risks` (security, performance, breaking changes, missing tests)
-   - `reviewChecklist` (suggested focus points for reviewers)
-4. Optionally generate a PR description (`mode=description`).
-5. Support configurable diff truncation for very large PRs (summarize per-file then roll up).
+   - `summary` (high-level intent + impact)
+   - `changes` (one entry per meaningful change, with `path` + `summary`)
+   - `risks` (each with `area`, `description`, and `severity`)
+   - `testSuggestions` (concrete verification steps for reviewers)
+4. Optionally generate a PR description (`mode=description`) returned as Markdown in `description`.
+5. Support configurable diff truncation for very large PRs (summarize per chunk, then roll up).
 
-## Structured Output (Typed Result)
+## Request / Response
+
+**Request** (`POST /api/v1/pull-requests/summarize`): either a full reference or a URL.
 
 ```json
+{ "owner": "acme", "repo": "shop", "pullNumber": 142, "mode": "summary" }
+```
+```json
+{ "url": "https://github.com/acme/shop/pull/142", "mode": "description" }
+```
+
+The response is a `PullRequestBrief`: deterministic PR metadata plus `changedFiles`, and
+exactly one of `summary` (structured) or `description` (Markdown), depending on `mode`.
+
+**Structured summary** (`mode=summary`):
+```json
 {
-  "pullRequest": { "owner": "acme", "repo": "shop", "number": 142 },
+  "owner": "acme", "repo": "shop", "number": 142,
   "title": "Add discount engine",
-  "overview": "Introduces a price calculation service with percentage discounts.",
-  "changesByArea": [
-    { "area": "pricing", "files": ["PriceCalculator.java", "DiscountPolicy.java"], "additions": 210, "deletions": 15 }
+  "author": "ada", "state": "open",
+  "baseRef": "main", "headRef": "feature/discounts",
+  "additions": 210, "deletions": 15,
+  "changedFiles": [ { "filename": "PriceCalculator.java", "status": "added", "additions": 120, "deletions": 0 } ],
+  "summary": "Introduces a price calculation service with percentage discounts.",
+  "changes": [
+    { "path": "src/main/java/.../PriceCalculator.java", "summary": "Adds discount rate calculation." },
+    { "path": "src/main/java/.../DiscountPolicy.java", "summary": "Encapsulates discount rules." }
   ],
   "risks": [
-    { "severity": "MEDIUM", "description": "No input validation on negative discount rates" }
+    { "area": "pricing", "description": "No input validation on negative discount rates", "severity": "medium" }
   ],
-  "reviewChecklist": ["Verify rounding behavior", "Confirm test coverage for edge cases"]
+  "testSuggestions": ["Verify rounding behavior", "Confirm test coverage for edge cases"],
+  "description": null
 }
 ```
+
+**Generated description** (`mode=description`) returns the same envelope with `summary` as
+`null` and `description` containing Markdown sections (`## Summary`, `## What changed`,
+`## Why`, `## How to test`, `## Notes / Risks`).
 
 ## Spring AI Building Blocks
 
@@ -54,8 +77,9 @@ Chat model, prompt templates, **tool calling** (`getPullRequest`, `getChangedFil
 
 ## Acceptance Criteria
 
-- [ ] Returns a valid `PullRequestSummary` for a real PR.
-- [ ] `changesByArea` grouping is sensible and covers all changed files.
+- [ ] Returns a valid `PullRequestBrief` for a real PR, with either `summary` or `description` populated.
+- [ ] `changes` covers all changed files and is grounded in the fetched diff (no invented file names).
 - [ ] At least one risk is identified for a PR with meaningful logic changes.
 - [ ] Large PRs do not overflow the context window (chunking works).
-- [ ] Summaries are grounded in fetched diff content (no invented file names).
+- [ ] `mode=description` returns a usable Markdown description based on the diff.
+- [ ] A PR URL alone is sufficient to resolve `owner`, `repo`, and `number`.

@@ -44,7 +44,7 @@ codeAtlas solves this by:
 | Language | Java 25 | Matches the configured project SDK (Corretto 25) |
 | Framework | Spring Boot 4.2.0 | Auto-configuration, actuators, web |
 | AI | Spring AI | Unified `ChatModel`, `EmbeddingModel`, `VectorStore`, advisors, tools |
-| Vector Store | Pluggable | Default dev profile: `SimpleVectorStore` (in-memory/file); production: PGVector / Redis / Qdrant |
+| Vector Store | Pluggable | Default: `SimpleVectorStore` (in-memory/file); production: PGVector / Redis / Qdrant |
 | LLM | Pluggable | OpenAI, Azure OpenAI, Anthropic, Ollama, Mistral via Spring AI starters |
 | Build | Maven | `spring-boot-starter-parent` + Spring AI BOM |
 | API | Spring Web (REST + SSE) | JSON endpoints + streaming via `Server-Sent Events` |

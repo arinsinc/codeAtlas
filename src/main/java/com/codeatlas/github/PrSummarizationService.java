@@ -13,6 +13,7 @@ import com.codeatlas.github.dto.ChangedFile;
 import com.codeatlas.github.dto.PullRequest;
 import com.codeatlas.github.dto.PullRequestBrief;
 import com.codeatlas.github.dto.PullRequestSummary;
+import com.codeatlas.github.dto.SummarizeMode;
 import com.codeatlas.github.dto.SummarizePullRequestRequest;
 
 /**
@@ -25,6 +26,14 @@ import com.codeatlas.github.dto.SummarizePullRequestRequest;
 public class PrSummarizationService {
 
     private static final int MAX_RETRIES = 3;
+
+    private static final String DESCRIPTION_SYSTEM = """
+            You are a senior developer writing a high-quality pull request description.
+            Produce well-structured Markdown with these sections when applicable:
+            ## Summary, ## What changed, ## Why, ## How to test, ## Notes / Risks.
+            Base everything on the provided PR metadata, changed files, and diff. Do not
+            invent file names, behavior, or changes. Return ONLY the Markdown description.
+            """;
 
     private final GitHubClient githubClient;
 
@@ -43,9 +52,17 @@ public class PrSummarizationService {
     }
 
     public PullRequestBrief summarize(SummarizePullRequestRequest request) {
-        PullRequest pr = githubClient.getPullRequest(request.owner(), request.repo(), request.number());
-        List<ChangedFile> files = githubClient.getChangedFiles(request.owner(), request.repo(), request.number());
-        String diff = githubClient.getDiff(request.owner(), request.repo(), request.number());
+        PrRef ref = resolve(request);
+        PullRequest pr = githubClient.getPullRequest(ref.owner(), ref.repo(), ref.number());
+        List<ChangedFile> files = githubClient.getChangedFiles(ref.owner(), ref.repo(), ref.number());
+        String diff = githubClient.getDiff(ref.owner(), ref.repo(), ref.number());
+
+        if (request.mode() == SummarizeMode.DESCRIPTION) {
+            String description = describe(pr, files, diff);
+            return new PullRequestBrief(
+                    pr.owner(), pr.repo(), pr.number(), pr.title(), pr.author(), pr.state(),
+                    pr.baseRef(), pr.headRef(), pr.additions(), pr.deletions(), files, null, description);
+        }
 
         BeanOutputConverter<PullRequestSummary> converter = new BeanOutputConverter<>(PullRequestSummary.class);
         String system = system(converter);
@@ -76,7 +93,96 @@ public class PrSummarizationService {
         PullRequestSummary summary = parseWithRetry(converter, raw, system, user);
         return new PullRequestBrief(
                 pr.owner(), pr.repo(), pr.number(), pr.title(), pr.author(), pr.state(),
-                pr.baseRef(), pr.headRef(), pr.additions(), pr.deletions(), files, summary);
+                pr.baseRef(), pr.headRef(), pr.additions(), pr.deletions(), files, summary, null);
+    }
+
+    /**
+     * Generates a plain Markdown pull request description from the PR metadata and
+     * diff, using map-reduce for large diffs.
+     */
+    private String describe(PullRequest pr, List<ChangedFile> files, String diff) {
+        String user;
+        if (diff == null || diff.isBlank()) {
+            user = userNoDiff(pr, files);
+        }
+        else {
+            int chunkChars = properties.getGithub().getDiffChunkChars();
+            List<String> chunks = diffChunker.chunk(diff, chunkChars);
+            if (chunks.size() <= 1) {
+                user = userSinglePass(pr, files, chunks.isEmpty() ? "" : chunks.get(0));
+            }
+            else {
+                List<String> partials = new ArrayList<>();
+                for (String chunk : chunks) {
+                    partials.add(mapChunkForDescription(chunk));
+                }
+                user = userReduce(pr, files, partials);
+            }
+        }
+        return call(DESCRIPTION_SYSTEM, user);
+    }
+
+    private String mapChunkForDescription(String chunk) {
+        String prompt = """
+                You are summarizing one part of a pull request diff to help write a PR description.
+                Produce a concise plain-text summary of what changed and why it matters to a reviewer.
+                Use plain text; no code fences.
+                """;
+        String raw = chatClient.prompt()
+                .system(prompt)
+                .user("Diff section:\n" + chunk)
+                .call()
+                .content();
+        return raw == null ? "" : raw;
+    }
+
+    /**
+     * Resolves the owner/repo/number from either the explicit fields or a pull request
+     * URL such as {@code https://github.com/acme/shop/pull/142}.
+     */
+    private PrRef resolve(SummarizePullRequestRequest request) {
+        if (request.url() != null && !request.url().isBlank()) {
+            return parseUrl(request.url());
+        }
+        return new PrRef(request.owner().trim(), request.repo().trim(), request.pullNumber());
+    }
+
+    private PrRef parseUrl(String url) {
+        String cleaned = url.trim();
+        int hash = cleaned.indexOf('#');
+        if (hash >= 0) {
+            cleaned = cleaned.substring(0, hash);
+        }
+        int query = cleaned.indexOf('?');
+        if (query >= 0) {
+            cleaned = cleaned.substring(0, query);
+        }
+        while (cleaned.endsWith("/")) {
+            cleaned = cleaned.substring(0, cleaned.length() - 1);
+        }
+
+        String[] segments = cleaned.split("/");
+        int pullIndex = -1;
+        for (int i = 0; i < segments.length; i++) {
+            if ("pull".equalsIgnoreCase(segments[i])) {
+                pullIndex = i;
+                break;
+            }
+        }
+        if (pullIndex < 2 || pullIndex + 1 >= segments.length) {
+            throw new IllegalArgumentException("Could not parse pull request url: " + url);
+        }
+        int number;
+        try {
+            number = Integer.parseInt(segments[pullIndex + 1]);
+        }
+        catch (NumberFormatException ex) {
+            throw new IllegalArgumentException("Invalid pull request number in url: " + url, ex);
+        }
+        return new PrRef(segments[pullIndex - 2], segments[pullIndex - 1], number);
+    }
+
+    private record PrRef(String owner, String repo, int number) {
     }
 
     private String mapChunk(String chunk) {
