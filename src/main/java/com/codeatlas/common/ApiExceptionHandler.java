@@ -40,6 +40,12 @@ public class ApiExceptionHandler {
                 .body(ErrorResponse.of("STRUCTURED_OUTPUT_PARSE_FAILED", ex.getMessage()));
     }
 
+    @ExceptionHandler(GitHubApiException.class)
+    public ResponseEntity<ErrorResponse> handleGitHub(GitHubApiException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                .body(ErrorResponse.of("GITHUB_API_ERROR", ex.getMessage()));
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGeneric(Exception ex) {
         log.error("Unhandled exception", ex);

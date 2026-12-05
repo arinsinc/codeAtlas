@@ -23,6 +23,10 @@ public class CodeAtlasProperties {
 
     private final Workspace workspace = new Workspace();
 
+    private final Github github = new Github();
+
+    private final Docs docs = new Docs();
+
     public String getSystemPrompt() {
         return systemPrompt;
     }
@@ -49,6 +53,14 @@ public class CodeAtlasProperties {
 
     public Workspace getWorkspace() {
         return workspace;
+    }
+
+    public Github getGithub() {
+        return github;
+    }
+
+    public Docs getDocs() {
+        return docs;
     }
 
     public static class VectorStore {
@@ -176,6 +188,70 @@ public class CodeAtlasProperties {
 
         public void setRoot(String root) {
             this.root = root;
+        }
+    }
+
+    public static class Github {
+
+        /** Base URL of the GitHub REST API. */
+        private String baseUrl = "https://api.github.com";
+
+        /**
+         * GitHub personal access token (or installation token). When blank, requests
+         * are made unauthenticated and subject to stricter rate limits.
+         */
+        private String token = "";
+
+        /** Target size (in characters) of a single diff chunk for map-reduce. */
+        private int diffChunkChars = 12_000;
+
+        public String getBaseUrl() {
+            return baseUrl;
+        }
+
+        public void setBaseUrl(String baseUrl) {
+            this.baseUrl = baseUrl;
+        }
+
+        public String getToken() {
+            return token;
+        }
+
+        public void setToken(String token) {
+            this.token = token;
+        }
+
+        public int getDiffChunkChars() {
+            return diffChunkChars;
+        }
+
+        public void setDiffChunkChars(int diffChunkChars) {
+            this.diffChunkChars = diffChunkChars;
+        }
+    }
+
+    public static class Docs {
+
+        /** Number of top chunks returned by documentation search. */
+        private int topK = 5;
+
+        /** Minimum similarity (0.0 = accept all) for a doc chunk to be included. */
+        private double similarityThreshold = 0.0;
+
+        public int getTopK() {
+            return topK;
+        }
+
+        public void setTopK(int topK) {
+            this.topK = topK;
+        }
+
+        public double getSimilarityThreshold() {
+            return similarityThreshold;
+        }
+
+        public void setSimilarityThreshold(double similarityThreshold) {
+            this.similarityThreshold = similarityThreshold;
         }
     }
 }

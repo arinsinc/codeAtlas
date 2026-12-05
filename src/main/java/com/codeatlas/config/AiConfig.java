@@ -15,6 +15,7 @@ import org.springframework.ai.vectorstore.SimpleVectorStore;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import com.codeatlas.github.GitHubTools;
 import com.codeatlas.ingest.RepositoryCrawler;
 import com.codeatlas.tools.CodebaseTools;
 
@@ -40,11 +41,12 @@ public class AiConfig {
 
     @Bean
     public ChatClient chatClient(ChatModel chatModel, CodeAtlasProperties properties,
-            MessageChatMemoryAdvisor memoryAdvisor, CodebaseTools codebaseTools) {
+            MessageChatMemoryAdvisor memoryAdvisor, CodebaseTools codebaseTools,
+            GitHubTools githubTools) {
         return ChatClient.builder(chatModel)
                 .defaultSystem(properties.getSystemPrompt())
                 .defaultAdvisors(memoryAdvisor)
-                .defaultTools(codebaseTools)
+                .defaultTools(codebaseTools, githubTools)
                 .build();
     }
 

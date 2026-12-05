@@ -79,10 +79,10 @@ Phases 0–2 establish the foundation; phases 3–7 layer features on top.
 
 **Goal:** Summarize PRs from live GitHub data.
 
-- [ ] Add GitHub client + tool methods (`getPullRequest`, `getChangedFiles`, `getDiff`).
-- [ ] Implement diff chunking + map-reduce summarization for large PRs.
-- [ ] Define `PullRequestSummary` structured output.
-- [ ] Add `POST /api/v1/pull-requests/summarize`.
+- [x] Add GitHub client + tool methods (`getPullRequest`, `getChangedFiles`, `getDiff`).
+- [x] Implement diff chunking + map-reduce summarization for large PRs.
+- [x] Define `PullRequestSummary` structured output.
+- [x] Add `POST /api/v1/pull-requests/summarize`.
 
 **Deliverable:** reviewer-ready PR briefs.
 **Exit criteria:** summary covers all changed files and surfaces real risks; large PRs don't overflow context.
@@ -91,9 +91,9 @@ Phases 0–2 establish the foundation; phases 3–7 layer features on top.
 
 **Goal:** Semantic doc search + doc-specific ask.
 
-- [ ] Extend ingestion to tag docs with `docType`.
-- [ ] Add `POST /api/v1/docs/search` and `POST /api/v1/docs/ask` (streaming).
-- [ ] Add incremental re-ingestion by changed paths.
+- [x] Extend ingestion to tag docs with `docType`.
+- [x] Add `POST /api/v1/docs/search` and `POST /api/v1/docs/ask` (streaming).
+- [x] Add incremental re-ingestion by changed paths.
 
 **Deliverable:** complete feature set.
 **Exit criteria:** all five features work end-to-end.

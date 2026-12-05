@@ -38,3 +38,10 @@ codeatlas:
     max-messages: 20
   workspace:
     root: ${CODEATLAS_WORKSPACE_ROOT:.}
+  github:
+    base-url: ${CODEATLAS_GITHUB_BASE_URL:https://api.github.com}
+    token: ${CODEATLAS_GITHUB_TOKEN:}
+    diff-chunk-chars: 12000
+  docs:
+    top-k: 5
+    similarity-threshold: 0.0
