@@ -1,0 +1,55 @@
+package com.codeatlas.config;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.embedding.EmbeddingModel;
+import org.springframework.ai.vectorstore.SimpleVectorStore;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import com.codeatlas.ingest.RepositoryCrawler;
+
+/**
+ * Wires the Spring AI building blocks used by Phase 0 and Phase 1.
+ */
+@Configuration
+public class AiConfig {
+
+    private static final Logger log = LoggerFactory.getLogger(AiConfig.class);
+
+    @Bean
+    public ChatClient chatClient(ChatModel chatModel, CodeAtlasProperties properties) {
+        return ChatClient.builder(chatModel)
+                .defaultSystem(properties.getSystemPrompt())
+                .build();
+    }
+
+    @Bean
+    public SimpleVectorStore vectorStore(EmbeddingModel embeddingModel, CodeAtlasProperties properties) {
+        SimpleVectorStore store = SimpleVectorStore.builder(embeddingModel).build();
+
+        Path path = Path.of(properties.getVectorStore().getPath());
+        if (Files.exists(path)) {
+            try {
+                store.load(path.toFile());
+                log.info("Loaded existing vector store from {}", path);
+            }
+            catch (Exception ex) {
+                log.warn("Could not load vector store from {}: {}", path, ex.getMessage());
+            }
+        }
+        return store;
+    }
+
+    @Bean
+    public RepositoryCrawler repositoryCrawler(CodeAtlasProperties properties) {
+        return new RepositoryCrawler(
+                properties.getIngestion().getExcludedDirectories(),
+                properties.getIngestion().getMaxFileSizeBytes());
+    }
+}

@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: codeatlas
+  profiles:
+    default: dev
+  ai:
+    chat:
+      client:
+        enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+codeatlas:
+  # Default system prompt applied to the shared ChatClient bean.
+  system-prompt: |
+    You are codeAtlas, an expert software-engineering assistant that helps developers
+    understand and navigate a codebase. Answer concisely and accurately. When you rely
+    on repository context, cite the file path and line range. If you do not have enough
+    information, say so honestly rather than guessing.
+  vector-store:
+    path: ${CODEATLAS_VECTOR_STORE_PATH:data/vector-store.json}
+  ingestion:
+    state-path: ${CODEATLAS_INGESTION_STATE_PATH:data/ingestion-state.json}
+    default-chunk-size: 800
+    default-chunk-overlap: 100
+    max-file-size-bytes: 1048576

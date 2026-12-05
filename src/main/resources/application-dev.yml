@@ -1,0 +1,22 @@
+spring:
+  ai:
+    # Select the Ollama provider for chat and embeddings; disable the remaining
+    # OpenAI modalities so their auto-configurations do not activate by default.
+    model:
+      chat: ollama
+      embedding: ollama
+      decision: none
+      audio:
+        speech: none
+        transcription: none
+      image: none
+      moderation: none
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      chat:
+        model: ${OLLAMA_CHAT_MODEL:qwen2.5-coder:7b}
+      embedding:
+        model: ${OLLAMA_EMBEDDING_MODEL:nomic-embed-text}
+      init:
+        # Pull models lazily on startup if they are not present locally.
+        pull-model-strategy: when-missing
