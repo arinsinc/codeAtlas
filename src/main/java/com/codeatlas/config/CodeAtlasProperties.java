@@ -21,6 +21,8 @@ public class CodeAtlasProperties {
 
     private final Memory memory = new Memory();
 
+    private final Workspace workspace = new Workspace();
+
     public String getSystemPrompt() {
         return systemPrompt;
     }
@@ -43,6 +45,10 @@ public class CodeAtlasProperties {
 
     public Memory getMemory() {
         return memory;
+    }
+
+    public Workspace getWorkspace() {
+        return workspace;
     }
 
     public static class VectorStore {
@@ -152,6 +158,24 @@ public class CodeAtlasProperties {
 
         public void setMaxMessages(int maxMessages) {
             this.maxMessages = maxMessages;
+        }
+    }
+
+    public static class Workspace {
+
+        /**
+         * Base directory used by the read-only file tools ({@code readFile},
+         * {@code listDirectory}, {@code searchCode}, {@code getFileHistory}). Paths
+         * passed to those tools are resolved against this root and sandboxed to it.
+         */
+        private String root = ".";
+
+        public String getRoot() {
+            return root;
+        }
+
+        public void setRoot(String root) {
+            this.root = root;
         }
     }
 }

@@ -36,3 +36,5 @@ codeatlas:
     similarity-threshold: 0.0
   memory:
     max-messages: 20
+  workspace:
+    root: ${CODEATLAS_WORKSPACE_ROOT:.}

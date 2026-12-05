@@ -16,6 +16,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import com.codeatlas.ingest.RepositoryCrawler;
+import com.codeatlas.tools.CodebaseTools;
 
 /**
  * Wires the Spring AI building blocks used by Phase 0 and Phase 1.
@@ -39,10 +40,11 @@ public class AiConfig {
 
     @Bean
     public ChatClient chatClient(ChatModel chatModel, CodeAtlasProperties properties,
-            MessageChatMemoryAdvisor memoryAdvisor) {
+            MessageChatMemoryAdvisor memoryAdvisor, CodebaseTools codebaseTools) {
         return ChatClient.builder(chatModel)
                 .defaultSystem(properties.getSystemPrompt())
                 .defaultAdvisors(memoryAdvisor)
+                .defaultTools(codebaseTools)
                 .build();
     }
 

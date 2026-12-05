@@ -8,8 +8,10 @@ Built on **Spring Boot** and **Spring AI**, codeAtlas demonstrates the full rang
 application capabilities: chat models, streaming responses, embeddings, vector stores, retrieval-augmented
 generation (RAG), tool calling, prompt templates, structured output, and conversation memory.
 
-> **Status:** Phase 0 (scaffolding + provider wiring + streaming chat) and Phase 1
-> (repository ingestion pipeline) are implemented. Later phases are documented but not yet built.
+> **Status:** Phase 0 (scaffolding + provider wiring + streaming chat), Phase 1
+> (repository ingestion pipeline), Phase 4 (tool calling & code explanation), and
+> Phase 5 (structured output & test generation) are implemented. See
+> [`docs/implementation-plan.md`](docs/implementation-plan.md) for the full roadmap.
 
 ---
 

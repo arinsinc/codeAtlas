@@ -34,6 +34,12 @@ public class ApiExceptionHandler {
                 .body(ErrorResponse.of(ex.getCode(), ex.getMessage()));
     }
 
+    @ExceptionHandler(StructuredOutputException.class)
+    public ResponseEntity<ErrorResponse> handleStructuredOutput(StructuredOutputException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                .body(ErrorResponse.of("STRUCTURED_OUTPUT_PARSE_FAILED", ex.getMessage()));
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGeneric(Exception ex) {
         log.error("Unhandled exception", ex);

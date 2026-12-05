@@ -7,11 +7,11 @@ Phases 0–2 establish the foundation; phases 3–7 layer features on top.
 
 **Goal:** A running Spring Boot app that can call a chat model and stream a response.
 
-- [ ] Generate Spring Boot 4.2.0 project (Maven, Java 25) with Spring Web + Actuator.
-- [ ] Add Spring AI BOM + a chat starter (OpenAI and/or Ollama for local dev).
-- [ ] Configure a `ChatClient` bean with a default system prompt.
-- [ ] Add `GET /api/v1/meta/models` health/version endpoint.
-- [ ] Establish config profiles: `dev` (Ollama, SimpleVectorStore) vs `prod`.
+- [x] Generate Spring Boot 4.2.0 project (Maven, Java 25) with Spring Web + Actuator.
+- [x] Add Spring AI BOM + a chat starter (OpenAI and/or Ollama for local dev).
+- [x] Configure a `ChatClient` bean with a default system prompt.
+- [x] Add `GET /api/v1/meta/models` health/version endpoint.
+- [x] Establish config profiles: `dev` (Ollama, SimpleVectorStore) vs `prod`.
 
 **Deliverable:** `curl` a prompt and receive a streamed answer.
 **Exit criteria:** streaming chat works end-to-end against a live model.
@@ -20,12 +20,12 @@ Phases 0–2 establish the foundation; phases 3–7 layer features on top.
 
 **Goal:** Index a repository into a vector store.
 
-- [ ] Implement file crawling + filtering (ignore `.git`, build output, binary files).
-- [ ] Implement token-aware chunking (`TokenTextSplitter`) with overlap.
-- [ ] Implement `EmbeddingModel` integration and `VectorStore` upsert with metadata
+- [x] Implement file crawling + filtering (ignore `.git`, build output, binary files).
+- [x] Implement token-aware chunking (`TokenTextSplitter`) with overlap.
+- [x] Implement `EmbeddingModel` integration and `VectorStore` upsert with metadata
       (`filePath`, `startLine`, `endLine`, `language`).
-- [ ] Add `POST /api/v1/ingest` + `GET /api/v1/ingest/status` (async job).
-- [ ] Persist ingestion state so re-ingestion is possible.
+- [x] Add `POST /api/v1/ingest` + `GET /api/v1/ingest/status` (async job).
+- [x] Persist ingestion state so re-ingestion is possible.
 
 **Deliverable:** a repository is indexed and searchable via a low-level similarity probe.
 **Exit criteria:** similarity search returns relevant chunks for sample queries.
@@ -34,10 +34,10 @@ Phases 0–2 establish the foundation; phases 3–7 layer features on top.
 
 **Goal:** The flagship Q&A feature.
 
-- [ ] Implement `RetrievalService` (query embedding + filtered similarity search).
-- [ ] Wire `QuestionAnswerAdvisor` into the chat pipeline with citation metadata.
-- [ ] Add `POST /api/v1/chat` and `POST /api/v1/chat/stream`.
-- [ ] Add "answer only from context / admit when unknown" prompt behavior.
+- [x] Implement `RetrievalService` (query embedding + filtered similarity search).
+- [x] Wire `QuestionAnswerAdvisor` into the chat pipeline with citation metadata.
+- [x] Add `POST /api/v1/chat` and `POST /api/v1/chat/stream`.
+- [x] Add "answer only from context / admit when unknown" prompt behavior.
 
 **Deliverable:** grounded, citable Q&A.
 **Exit criteria:** answers cite correct files for known questions; unknown questions are handled honestly.
@@ -46,9 +46,9 @@ Phases 0–2 establish the foundation; phases 3–7 layer features on top.
 
 **Goal:** Multi-turn coherence.
 
-- [ ] Implement `ChatMemory` bean (in-memory for dev; Redis/JDBC for prod).
-- [ ] Add `MessageChatMemoryAdvisor` with a rolling window.
-- [ ] Add conversation endpoints (`GET`/`DELETE /api/v1/conversations/{id}`).
+- [x] Implement `ChatMemory` bean (in-memory for dev; Redis/JDBC for prod).
+- [x] Add `MessageChatMemoryAdvisor` with a rolling window.
+- [x] Add conversation endpoints (`GET`/`DELETE /api/v1/conversations/{id}`).
 
 **Deliverable:** follow-up questions resolve context.
 **Exit criteria:** "what about its tests?" after explaining a class works correctly.
@@ -57,9 +57,9 @@ Phases 0–2 establish the foundation; phases 3–7 layer features on top.
 
 **Goal:** Authoritative file access + targeted explanation.
 
-- [ ] Implement `@Tool` methods: `readFile`, `listDirectory`, `searchCode`, `getFileHistory`.
-- [ ] Register tools on the chat client.
-- [ ] Add `POST /api/v1/explain` (+ `/stream`) with `overview`/`detailed`/`trace` depths.
+- [x] Implement `@Tool` methods: `readFile`, `listDirectory`, `searchCode`, `getFileHistory`.
+- [x] Register tools on the chat client.
+- [x] Add `POST /api/v1/explain` (+ `/stream`) with `overview`/`detailed`/`trace` depths.
 
 **Deliverable:** model can read exact code and explain targeted symbols/flows.
 **Exit criteria:** explanation of a multi-file flow is correct and trace follows the call graph.
@@ -68,9 +68,9 @@ Phases 0–2 establish the foundation; phases 3–7 layer features on top.
 
 **Goal:** Typed results + test drafting.
 
-- [ ] Define `TestPlan` record and a `BeanOutputConverter`.
-- [ ] Implement style detection from existing tests via tools.
-- [ ] Add `POST /api/v1/tests/generate` with retry-on-parse-failure.
+- [x] Define `TestPlan` record and a `BeanOutputConverter`.
+- [x] Implement style detection from existing tests via tools.
+- [x] Add `POST /api/v1/tests/generate` with retry-on-parse-failure.
 
 **Deliverable:** runnable-looking test drafts as typed output.
 **Exit criteria:** `TestPlan` deserializes reliably and code reflects project test style.
