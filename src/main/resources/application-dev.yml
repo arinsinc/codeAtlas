@@ -18,5 +18,8 @@ spring:
       embedding:
         model: ${OLLAMA_EMBEDDING_MODEL:nomic-embed-text}
       init:
-        # Pull models lazily on startup if they are not present locally.
-        pull-model-strategy: when-missing
+        # Never contact the model server during startup. Ollama is optional for
+        # booting the application: when it is unavailable, the app still starts and
+        # only the AI endpoints fail until a provider is running. Set
+        # OLLAMA_PULL_MODEL_STRATEGY=when-missing to pull missing models on startup.
+        pull-model-strategy: ${OLLAMA_PULL_MODEL_STRATEGY:never}

@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.client.ResourceAccessException;
 
 /**
  * Translates exceptions into the standard {@link ErrorResponse} envelope.
@@ -44,6 +45,15 @@ public class ApiExceptionHandler {
     public ResponseEntity<ErrorResponse> handleGitHub(GitHubApiException ex) {
         return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
                 .body(ErrorResponse.of("GITHUB_API_ERROR", ex.getMessage()));
+    }
+
+    @ExceptionHandler(ResourceAccessException.class)
+    public ResponseEntity<ErrorResponse> handleUpstreamUnavailable(ResourceAccessException ex) {
+        log.warn("Upstream service unreachable: {}", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(ErrorResponse.of("UPSTREAM_UNAVAILABLE",
+                        "A required external service is unavailable. "
+                                + "If you are using Ollama, make sure it is running."));
     }
 
     @ExceptionHandler(Exception.class)

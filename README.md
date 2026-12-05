@@ -47,9 +47,10 @@ generation (RAG), tool calling, prompt templates, structured output, and convers
 ## Quick Start
 
 Requires JDK 25 and Maven. The `dev` profile (active by default) uses a local Ollama instance.
+Ollama is only needed for AI endpoints: the application starts even when it is not running.
 
 ```bash
-# 1. Start Ollama and pull the default models
+# 1. (Optional, for AI features) Start Ollama and pull the default models
 ollama pull qwen2.5-coder:7b
 ollama pull nomic-embed-text
 
