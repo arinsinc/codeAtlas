@@ -2,7 +2,6 @@ package com.codeatlas.api;
 
 import java.util.Map;
 
-import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.http.MediaType;
 import org.springframework.http.codec.ServerSentEvent;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -14,49 +13,63 @@ import reactor.core.publisher.Flux;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 
+import com.codeatlas.assistant.AssistantService;
+import com.codeatlas.assistant.dto.ChatAnswer;
+import com.codeatlas.assistant.dto.ChatRequest;
+
 /**
- * Phase 0 deliverable: a minimal streaming chat endpoint. RAG-aware Q&amp;A is layered
- * on in Phase 2.
+ * Repository Q&amp;A endpoints (Phase 2/3): non-streaming JSON answers and streaming SSE.
  */
 @RestController
 @RequestMapping("/api/v1/chat")
 public class ChatController {
 
-    private final ChatClient chatClient;
+    private final AssistantService assistantService;
 
     private final ObjectMapper objectMapper;
 
-    public ChatController(ChatClient chatClient, ObjectMapper objectMapper) {
-        this.chatClient = chatClient;
+    public ChatController(AssistantService assistantService, ObjectMapper objectMapper) {
+        this.assistantService = assistantService;
         this.objectMapper = objectMapper;
     }
 
-    @PostMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public Flux<ServerSentEvent<String>> stream(@RequestBody ChatStreamRequest request) {
-        if (request.prompt() == null || request.prompt().isBlank()) {
-            throw new IllegalArgumentException("prompt must not be blank");
-        }
+    @PostMapping
+    public ChatAnswer chat(@RequestBody ChatRequest request) {
+        return assistantService.answer(request);
+    }
 
-        Flux<ServerSentEvent<String>> tokens = chatClient.prompt()
-                .user(request.prompt())
-                .stream()
-                .content()
+    @PostMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public Flux<ServerSentEvent<String>> stream(@RequestBody ChatRequest request) {
+        AssistantService.RagStream stream = assistantService.stream(request);
+
+        Flux<ServerSentEvent<String>> tokens = stream.tokens()
                 .map(this::tokenEvent);
 
-        return tokens.concatWith(Flux.just(
-                ServerSentEvent.<String>builder("{}").event("done").build()));
+        Flux<ServerSentEvent<String>> sources = Flux.just(
+                ServerSentEvent.<String>builder(writeJson(Map.of("sources", stream.sources())))
+                        .event("sources")
+                        .build());
+
+        Flux<ServerSentEvent<String>> done = Flux.just(
+                ServerSentEvent.<String>builder(writeJson(Map.of("conversationId", stream.conversationId())))
+                        .event("done")
+                        .build());
+
+        return tokens.concatWith(sources).concatWith(done);
     }
 
     private ServerSentEvent<String> tokenEvent(String content) {
-        try {
-            String json = objectMapper.writeValueAsString(Map.of("content", content));
-            return ServerSentEvent.<String>builder(json).event("token").build();
-        }
-        catch (JacksonException ex) {
-            return ServerSentEvent.<String>builder("{}").event("token").build();
-        }
+        return ServerSentEvent.<String>builder(writeJson(Map.of("content", content)))
+                .event("token")
+                .build();
     }
 
-    public record ChatStreamRequest(String prompt) {
+    private String writeJson(Object value) {
+        try {
+            return objectMapper.writeValueAsString(value);
+        }
+        catch (JacksonException ex) {
+            return "{}";
+        }
     }
 }

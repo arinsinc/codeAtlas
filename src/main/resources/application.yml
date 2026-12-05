@@ -31,3 +31,8 @@ codeatlas:
     default-chunk-size: 800
     default-chunk-overlap: 100
     max-file-size-bytes: 1048576
+  rag:
+    top-k: 5
+    similarity-threshold: 0.0
+  memory:
+    max-messages: 20

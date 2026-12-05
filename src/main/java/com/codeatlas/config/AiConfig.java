@@ -6,6 +6,9 @@ import java.nio.file.Path;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
+import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.vectorstore.SimpleVectorStore;
@@ -23,9 +26,23 @@ public class AiConfig {
     private static final Logger log = LoggerFactory.getLogger(AiConfig.class);
 
     @Bean
-    public ChatClient chatClient(ChatModel chatModel, CodeAtlasProperties properties) {
+    public ChatMemory chatMemory(CodeAtlasProperties properties) {
+        return MessageWindowChatMemory.builder()
+                .maxMessages(properties.getMemory().getMaxMessages())
+                .build();
+    }
+
+    @Bean
+    public MessageChatMemoryAdvisor messageChatMemoryAdvisor(ChatMemory chatMemory) {
+        return MessageChatMemoryAdvisor.builder(chatMemory).build();
+    }
+
+    @Bean
+    public ChatClient chatClient(ChatModel chatModel, CodeAtlasProperties properties,
+            MessageChatMemoryAdvisor memoryAdvisor) {
         return ChatClient.builder(chatModel)
                 .defaultSystem(properties.getSystemPrompt())
+                .defaultAdvisors(memoryAdvisor)
                 .build();
     }
 

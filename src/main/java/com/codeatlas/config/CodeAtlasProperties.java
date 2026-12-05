@@ -17,6 +17,10 @@ public class CodeAtlasProperties {
 
     private final Ingestion ingestion = new Ingestion();
 
+    private final Rag rag = new Rag();
+
+    private final Memory memory = new Memory();
+
     public String getSystemPrompt() {
         return systemPrompt;
     }
@@ -31,6 +35,14 @@ public class CodeAtlasProperties {
 
     public Ingestion getIngestion() {
         return ingestion;
+    }
+
+    public Rag getRag() {
+        return rag;
+    }
+
+    public Memory getMemory() {
+        return memory;
     }
 
     public static class VectorStore {
@@ -101,6 +113,45 @@ public class CodeAtlasProperties {
 
         public void setExcludedDirectories(Set<String> excludedDirectories) {
             this.excludedDirectories = excludedDirectories;
+        }
+    }
+
+    public static class Rag {
+
+        /** Number of top chunks retrieved per question. */
+        private int topK = 5;
+
+        /** Minimum cosine similarity (0.0 = accept all) for a chunk to be included. */
+        private double similarityThreshold = 0.0;
+
+        public int getTopK() {
+            return topK;
+        }
+
+        public void setTopK(int topK) {
+            this.topK = topK;
+        }
+
+        public double getSimilarityThreshold() {
+            return similarityThreshold;
+        }
+
+        public void setSimilarityThreshold(double similarityThreshold) {
+            this.similarityThreshold = similarityThreshold;
+        }
+    }
+
+    public static class Memory {
+
+        /** Rolling window size for per-conversation chat memory. */
+        private int maxMessages = 20;
+
+        public int getMaxMessages() {
+            return maxMessages;
+        }
+
+        public void setMaxMessages(int maxMessages) {
+            this.maxMessages = maxMessages;
         }
     }
 }
